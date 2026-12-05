@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+}
+
+version = project.translation_version
+group = 'com.mcprovince'
+
+base {
+    archivesName = 'ProvinceTranslationNeo'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// 这个包只需要一个 @Mod 壳和资源，不碰 Minecraft 的类，
+// 所以类路径只要 loader（@Mod 注解在里面，也从本机实例里直接取，免得依赖 maven.neoforged.net）。
+def loaderJar = file('D:/我的文件/Minecraft/.minecraft/libraries/net/neoforged/fancymodloader/loader/11.0.16/loader-11.0.16.jar')
+
+dependencies {
+    compileOnly files(loaderJar)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:-options'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand version: project.version
+    }
+}
+
+jar {
+    // 纯资源包，只多一个 @Mod 壳。空目录不打进去。
+    includeEmptyDirs = false
+}
