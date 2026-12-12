@@ -19,12 +19,10 @@ mc-province-translation/
     build.gradle · gradle.properties · gradlew · gradle/ · src/
     README.md                  how it works, id, key rules, build
     0.2.4.0/                   ProvinceTranslation-0.2.4.0.jar + changelog
-  neoforge/
-    26.2/                      NeoForge line, pinned to Minecraft 26.2 / NeoForge 26.2.0.95
-    1.21.1/                    NeoForge line, pinned to Minecraft 1.21.1 / NeoForge 21.1.268
-      build.gradle · gradle.properties · gradlew · gradle/ · src/
-      README.md                same six languages, different loader plumbing
-      0.2.4.0/                 ProvinceTranslationNeo-0.2.4.0.jar + changelog
+  neoforge/                    NeoForge line, one jar for both 1.21.1 and 26.2
+    build.gradle · gradle.properties · gradlew · gradle/ · src/
+    README.md                  same six languages, compiled to Java 21 so both loaders take it
+    0.2.4.0/                   ProvinceTranslationNeo-0.2.4.0.jar + changelog
   AGENTS.md                    working rules for both lines
   RELEASE-BODY.md              GitHub Release body, Fabric line
   logo.png · LICENSE
@@ -35,7 +33,7 @@ mc-province-translation/
 | Jar | `ProvinceTranslation-0.2.4.0.jar` | `ProvinceTranslationNeo-0.2.4.0.jar` |
 | Mod id | `province-translation` | `province_translation_neo` |
 | Needs | Province 0.2.4+ | Province Neo 0.2.4+ |
-| Minecraft | 1.20.1 – 26.3, one file | 26.2 and 1.21.1, one jar each |
+| Minecraft | 1.20.1 – 26.3, one file | 1.21.1 and 26.2, one file |
 | Entry point | none, pure resources | empty `@Mod` class (`javafml` requires one) |
 
 Both jars ship the same six language files at `assets/mc-province/lang/`. Neither contains `zh_cn.json` or `en_us.json` — those live in the Province jar itself.
@@ -51,11 +49,8 @@ Drop the jar next to Province in `mods`. Without it Province offers Simplified C
 Push-Location D:\DSH\mc-province-translation\fabric
 .\gradlew.bat build --console=plain --offline
 
-# NeoForge
-Push-Location D:\DSH\mc-province-translation\neoforge\26.2
-.\gradlew.bat build --console=plain --offline
-
-Push-Location D:\DSH\mc-province-translation\neoforge\1.21.1
+# NeoForge (one jar for 1.21.1 and 26.2)
+Push-Location D:\DSH\mc-province-translation\neoforge
 .\gradlew.bat build --console=plain --offline
 ```
 
@@ -76,11 +71,10 @@ mc-province-translation/
   fabric/                      Fabric 线，一个 jar 通吃所有 Minecraft 版本
     README.md                  原理、id、键名规则、构建
     0.2.4.0/                   ProvinceTranslation-0.2.4.0.jar + changelog
-  neoforge/
-    26.2/                      NeoForge 线，钉在 Minecraft 26.2 / NeoForge 26.2.0.95
-    1.21.1/                    NeoForge 线，钉在 Minecraft 1.21.1 / NeoForge 21.1.268
-      README.md                同样六种语言，加载器接法不同
-      0.2.4.0/                 ProvinceTranslationNeo-0.2.4.0.jar + changelog
+  neoforge/                    NeoForge 线，一只 jar 同时给 1.21.1 与 26.2
+    build.gradle · gradle.properties · gradlew · gradle/ · src/
+    README.md                  同样六种语言，编到 Java 21，两代加载器都收
+    0.2.4.0/                   ProvinceTranslationNeo-0.2.4.0.jar + changelog
   AGENTS.md                    两条线共用的工作规则
   RELEASE-BODY.md              GitHub Release 正文，Fabric 线
   logo.png · LICENSE
@@ -90,7 +84,7 @@ mc-province-translation/
 
 - **jar 名**：Fabric 是 `ProvinceTranslation-0.2.4.0.jar`，NeoForge 是 `ProvinceTranslationNeo-0.2.4.0.jar`。
 - **模组 id**：`province-translation` 对 `province_translation_neo`——NeoForge 的 ID 规则不认连字符，本体改成走 `ModList` 查这个新 id。
-- **一个文件通吃所有版本**：Fabric 可以，NeoForge 不行——那边每只 jar 钉死在自己那条线（26.2、1.21.1）。
+- **一个文件通吃所有版本**：两边都可以——NeoForge 版编到 Java 21（class 65），1.21.1 与 26.2 的 JVM 都加载得动；`loaderVersion="[4,)"` 同时覆盖 fancymodloader 4.x 与 11.x。
 - **入口点**：Fabric 版是纯资源包；NeoForge 的 `javafml` 不接受没有 `@Mod` 类的模组，所以那边多一个空壳类。
 
 两只 jar 里放的仍然是同样六份 `assets/mc-province/lang/*.json`，都没有 `zh_cn.json` / `en_us.json`——那两份在本体 jar 里。
@@ -106,15 +100,12 @@ mc-province-translation/
 Push-Location D:\DSH\mc-province-translation\fabric
 .\gradlew.bat build --console=plain --offline
 
-# NeoForge
-Push-Location D:\DSH\mc-province-translation\neoforge\26.2
-.\gradlew.bat build --console=plain --offline
-
-Push-Location D:\DSH\mc-province-translation\neoforge\1.21.1
+# NeoForge（一只 jar 给 1.21.1 和 26.2）
+Push-Location D:\DSH\mc-province-translation\neoforge
 .\gradlew.bat build --console=plain --offline
 ```
 
-两个目录各自是独立工程，必须进到目录里构建，在仓库根跑会失败。
+两个工程各自是独立的 Gradle 工程，必须进到目录里构建，在仓库根跑会失败。
 
 ### 一条话的规则
 

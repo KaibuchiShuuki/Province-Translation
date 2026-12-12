@@ -1,3 +1,7 @@
+# 一只 jar 通吃两条 NeoForge 线：modLoader / loaderVersion 显式写全。
+# 1.21.1 是 fancymodloader 4.x，必须写；26.2 是 11.x，[4,) 同样满足，不用另做一份。
+modLoader="javafml"
+loaderVersion="[4,)"
 license="MIT"
 
 [[mods]]

@@ -20,16 +20,13 @@ mc-province-translation/
 │   │   ├── fabric.mod.json
 │   │   └── assets/mc-province/{icon.png, lang/6 份}
 │   └── 0.2.4.0/           ProvinceTranslation-0.2.4.0.jar + changelog
-└── neoforge/
-    ├── 26.2/              NeoForge 线：钉在 Minecraft 26.2 / NeoForge 26.2.0.95
-    └── 1.21.1/            NeoForge 线：钉在 Minecraft 1.21.1 / NeoForge 21.1.268
-        两条线目录结构相同，下面以其中一条为例：
-        ├── README.md
-        ├── build.gradle   纯 java 插件，compileOnly 加载器 jar 只为 @Mod
-        ├── gradle.properties  translation_version=0.2.4.0
-        ├── src/main/java/com/mcprovince/translation/ProvinceTranslationNeo.java
-        ├── src/main/resources/{META-INF/neoforge.mods.toml, assets/mc-province/…}
-        └── 0.2.4.0/       ProvinceTranslationNeo-0.2.4.0.jar + changelog
+└── neoforge/             NeoForge 线：一只 jar 同时给 1.21.1 与 26.2（Java 21 编译）
+    ├── README.md
+    ├── build.gradle     纯 java 插件，compileOnly 加载器 jar 只为 @Mod
+    ├── gradle.properties  translation_version=0.2.4.0
+    ├── src/main/java/com/mcprovince/translation/ProvinceTranslationNeo.java
+    ├── src/main/resources/{META-INF/neoforge.mods.toml, assets/mc-province/…}
+    └── 0.2.4.0/         ProvinceTranslationNeo-0.2.4.0.jar + changelog
 ```
 
 ## 硬规则
@@ -41,9 +38,9 @@ mc-province-translation/
    谁先被读到看加载顺序。
 3. **键名照抄本体，一个不许改、只许缺**。缺的键本体回退英文，改名就等于那条永远显示英文。
 4. 新语种要先在 Province 本体给 `Language` 加枚举项（`resolve()` 里也要给 base code 映射），
-   否则语言选择框里没有它，翻译包写了也没入口。两条线各改一份本体。
+   否则语言选择框里没有它，翻译包写了也没入口。两条 Neo 线各改一份本体。
 5. **八份语言文件**（本体 2 + 这里 6）键数必须一致，当前 **293 键**；本体加键要同步补这里，漏了就是回退英文。
-   NeoForge 版两条线各一份：`neoforge/{26.2,1.21.1}/src/main/resources/assets/mc-province/lang/`，内容应与 Fabric 版逐字节相同。
+   NeoForge 版只有一份：`neoforge/src/main/resources/assets/mc-province/lang/`，内容应与 Fabric 版逐字节相同。
 6. 写中文/日文/韩文文件只能用 `write` 工具或 Python 以 UTF-8 写出；
    **不要用 `Set-Content`**（默认 ANSI，会把非 ASCII 写成 GBK 乱码）。
 7. **构建必须进到各自的工程目录**：
@@ -51,10 +48,7 @@ mc-province-translation/
    Push-Location D:\DSH\mc-province-translation\fabric
    .\gradlew.bat build --offline -q
 
-   Push-Location D:\DSH\mc-province-translation\neoforge\26.2
-   .\gradlew.bat build --console=plain --offline
-
-   Push-Location D:\DSH\mc-province-translation\neoforge\1.21.1
+   Push-Location D:\DSH\mc-province-translation\neoforge
    .\gradlew.bat build --console=plain --offline
    ```
    在仓库根调用会失败。
@@ -62,10 +56,10 @@ mc-province-translation/
    jar 名分别是 `ProvinceTranslation-<版本>.jar` 与 `ProvinceTranslationNeo-<版本>.jar`。
 9. **NeoForge 线不引入 NeoForge Gradle 插件**。这台机器连不上 `maven.neoforged.net`，
    唯一依赖是从已装好的游戏里取的加载器 jar，它只提供 `net.neoforged.fml.common.Mod`：
-   26.2 用 `libraries\net\neoforged\fancymodloader\loader\11.0.16\loader-11.0.16.jar`，
-   1.21.1 用 `libraries\net\neoforged\fancymodloader\loader\4.0.45\loader-4.0.45.jar`。换机器就改 `build.gradle` 里那条路径。
+    统一用 `libraries\net\neoforged\fancymodloader\loader\4.0.45\loader-4.0.45.jar`（Java 21 的 class）；
+    11.0.16 是 class 69，toolchain 21 读不了，但运行时它照样认我们编出来的 class 65。换机器就改 `build.gradle` 里那条路径。
 10. **NeoForge 版纯资源也得有 `@Mod` 类**：`javafml` 不认没有入口点的模组，`ModFileParser` 会直接报错。
-    1.21.1 的 `neoforge.mods.toml` 还要显式写 `modLoader="javafml"` 与 `loaderVersion`（fancymodloader 4.x 没有默认值），toolchain 必须是 Java 21。
+    `neoforge.mods.toml` 必须显式写 `modLoader="javafml"` 与 `loaderVersion="[4,)"`（fancymodloader 4.x 没有默认值，11.x 也满足这个范围），toolchain 固定 Java 21。
     那个类保持空壳，只放 `MOD_ID`。
 11. **`neoforge.mods.toml` 的 `version` 是 `${version}` 占位**，由 `processResources` 的 `expand` 填。
     不要写成固定值，也不要把 expand 扩到 png 上（只 `filesMatching('META-INF/neoforge.mods.toml')`）。
@@ -73,7 +67,7 @@ mc-province-translation/
 ## 发布流程
 
 1. 改 `gradle.properties` 的 `translation_version`，进目录构建。
-2. 产物复制到对应 `<版本>/`（Fabric：`fabric/0.2.4.0/`；NeoForge：`neoforge/26.2/0.2.4.0/`、`neoforge/1.21.1/0.2.4.0/`），
+2. 产物复制到对应 `<版本>/`（Fabric：`fabric/0.2.4.0/`；NeoForge：`neoforge/0.2.4.0/`），
    同时更新那个目录里的 `CHANGELOG-<版本>.md`。
 3. Fabric 线：`RELEASE-BODY.md` 改好，push 代码，再建/改 Release；NeoForge 线目前随本体一起发，正文里带一句即可。
 4. 附件上传时文件名里的 `+` 要 URL 编码，否则会被当成空格。

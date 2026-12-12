@@ -5,8 +5,8 @@
 > **English** is below, [中文在 §中文](#中文) — both halves describe the same mod.
 > 本文件英文在前、中文在后（[跳到中文](#中文)），两半讲的是同一个模组。
 
-> **This file documents the Fabric line**, and the Gradle project sits in this same `fabric/` directory. The NeoForge build is [neoforge/26.2](../neoforge/26.2/README.md) — same six languages, different loader plumbing.
-> **本文件只讲 Fabric 线**，Gradle 工程就在这个 `fabric/` 目录里。NeoForge 版见 [neoforge/26.2](../neoforge/26.2/README.md)：同样六种语言，只是加载器接法不同。
+> **This file documents the Fabric line**, and the Gradle project sits in this same `fabric/` directory. The NeoForge build is [neoforge/](../neoforge/README.md) — same six languages, one jar for 1.21.1 and 26.2, different loader plumbing.
+> **本文件只讲 Fabric 线**，Gradle 工程就在这个 `fabric/` 目录里。NeoForge 版见 [neoforge/](../neoforge/README.md)：同样六种语言，一只 jar 通吃 1.21.1 与 26.2，只是加载器接法不同。
 
 Province Translation gives [Province](https://github.com/KaibuchiShuuki/Province) six more interface languages — 繁體中文, Français, Русский, Español, 日本語 and 한국어 — without touching a single line of game code. Province ships with Simplified Chinese and English only; everything else is text, and text does not belong in the code jar.
 
